@@ -1,103 +1,224 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useHR } from '@/contexts/HRContext';
+import { StatsCard } from '@/components/dashboard/StatsCard';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import {
+  Users,
+  DollarSign,
+  TrendingUp,
+  Calendar,
+  Building,
+  Clock,
+  UserCheck,
+  AlertCircle,
+} from 'lucide-react';
+
+export default function Dashboard() {
+  const { dashboardStats, employees, payrollPeriods } = useHR();
+
+  if (!dashboardStats) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="text-lg">Loading dashboard...</div>
+      </div>
+    );
+  }
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+    }).format(amount);
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  };
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
+          <p className="text-muted-foreground">
+            Welcome back! Here's what's happening with your organization.
+          </p>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+        <div className="flex space-x-2">
+          <Button variant="outline">
+            <Calendar className="mr-2 h-4 w-4" />
+            This Month
+          </Button>
+          <Button>
+            <AlertCircle className="mr-2 h-4 w-4" />
+            View Alerts
+          </Button>
+        </div>
+      </div>
+
+      {/* Stats Grid */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <StatsCard
+          title="Total Employees"
+          value={dashboardStats.totalEmployees}
+          description="Total registered employees"
+          icon={<Users className="h-4 w-4" />}
+          trend={{
+            value: 12,
+            isPositive: true,
+            label: "from last month"
+          }}
+        />
+        <StatsCard
+          title="Active Employees"
+          value={dashboardStats.activeEmployees}
+          description="Currently active employees"
+          icon={<UserCheck className="h-4 w-4" />}
+          trend={{
+            value: 8,
+            isPositive: true,
+            label: "from last month"
+          }}
+        />
+        <StatsCard
+          title="Total Payroll"
+          value={formatCurrency(dashboardStats.totalPayroll)}
+          description="Monthly payroll amount"
+          icon={<DollarSign className="h-4 w-4" />}
+          trend={{
+            value: 5,
+            isPositive: true,
+            label: "from last month"
+          }}
+        />
+        <StatsCard
+          title="Average Salary"
+          value={formatCurrency(dashboardStats.avgSalary)}
+          description="Average employee salary"
+          icon={<TrendingUp className="h-4 w-4" />}
+          trend={{
+            value: 3,
+            isPositive: true,
+            label: "from last month"
+          }}
+        />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        {/* Recent Hires */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <UserCheck className="h-5 w-5" />
+              Recent Hires
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {dashboardStats.recentHires.length === 0 ? (
+              <p className="text-muted-foreground">No recent hires</p>
+            ) : (
+              dashboardStats.recentHires.map((employee) => (
+                <div key={employee.id} className="flex items-center space-x-4">
+                  <Avatar className="h-10 w-10">
+                    <AvatarImage src={employee.avatar} />
+                    <AvatarFallback>
+                      {employee.firstName[0]}{employee.lastName[0]}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1 space-y-1">
+                    <p className="text-sm font-medium leading-none">
+                      {employee.firstName} {employee.lastName}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {employee.position} • {employee.department}
+                    </p>
+                  </div>
+                  <Badge variant="secondary">
+                    {formatDate(employee.hireDate)}
+                  </Badge>
+                </div>
+              ))
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Upcoming Payrolls */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Clock className="h-5 w-5" />
+              Upcoming Payrolls
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {dashboardStats.upcomingPayrolls.length === 0 ? (
+              <p className="text-muted-foreground">No upcoming payrolls</p>
+            ) : (
+              dashboardStats.upcomingPayrolls.map((payroll) => (
+                <div key={payroll.id} className="flex items-center justify-between">
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium">
+                      Pay Period: {formatDate(payroll.startDate)} - {formatDate(payroll.endDate)}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Pay Date: {formatDate(payroll.payDate)}
+                    </p>
+                  </div>
+                  <div className="text-right space-y-1">
+                    <Badge
+                      variant={payroll.status === 'draft' ? 'outline' : 'default'}
+                    >
+                      {payroll.status}
+                    </Badge>
+                    <p className="text-sm font-medium">
+                      {formatCurrency(payroll.totalGross)}
+                    </p>
+                  </div>
+                </div>
+              ))
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Department Breakdown */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Building className="h-5 w-5" />
+            Department Breakdown
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {dashboardStats.departmentBreakdown.map((dept) => (
+              <div key={dept.department} className="space-y-2 p-4 border rounded-lg">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-medium">{dept.department}</h4>
+                  <Badge variant="outline">{dept.count} employees</Badge>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-sm text-muted-foreground">
+                    Total: {formatCurrency(dept.totalSalary)}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    Avg: {formatCurrency(dept.avgSalary)}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
